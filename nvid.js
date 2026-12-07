@@ -34,7 +34,7 @@
 
   /* ---------- circles ---------- */
   function circles() {
-    var row = el("div", "nvid-row");
+    var row = el("div", HOME ? "nvid-row nvid-row--cards" : "nvid-row");
     row.setAttribute("role", "list");
     list.forEach(function (v, i) {
       var b = el("button", "nvid-dot");
@@ -151,19 +151,29 @@
     return c;
   }
 
-  /* ---------- place under the payment/installments block ---------- */
+  /* ---------- place: product = under the price; home = old Tolstoy spot (after skin quiz) ---------- */
   function place() {
+    if (document.querySelector(".nvid-row")) return true;
     if (HOME) {
-      if (document.querySelector(".nvid-row")) return true;
+      var wrap = el("section", "nvid-home");
+      var q = document.querySelector("section.nsi-home"), tk = document.querySelector(".home > .text-ticker-section");
       var h = document.querySelector("#necto-launch") || document.querySelector("section.main-slider");
-      if (!h) return false;
-      var wrap = el("section", "nvid-home"); wrap.appendChild(circles());
-      h.parentNode.insertBefore(wrap, h.nextSibling); return true;
+      if (q) q.parentNode.insertBefore(wrap, q.nextSibling);
+      else if (tk) tk.parentNode.insertBefore(wrap, tk);
+      else if (h && Date.now() - t0 > 6000) h.parentNode.insertBefore(wrap, h.nextSibling);
+      else return false;
+      wrap.appendChild(circles()); return true;
+    }
+    var pr = document.querySelector(".product-main-block .block-price-w");
+    if (pr) {
+      var pp = pr.parentElement, cs = pp && getComputedStyle(pp);
+      if (cs && cs.display.indexOf("flex") > -1 && cs.flexDirection.indexOf("row") === 0) pr = pp;
+      var r = circles(); r.classList.add("nvid-row--price"); pr.parentNode.insertBefore(r, pr.nextSibling); return true;
     }
     var anchor = document.querySelector(".product-info-block .block-payments-widget") ||
                  document.querySelector(".product-info-block .loyalty-points-widget") ||
                  document.querySelector(".product-info-block .product-data");
-    if (!anchor || document.querySelector(".nvid-row")) return !!anchor;
+    if (!anchor) return false;
     anchor.parentNode.insertBefore(circles(), anchor.nextSibling);
     return true;
   }

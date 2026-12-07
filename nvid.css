@@ -1,7 +1,7 @@
 /* >>> NURICLE-VIDEOS START — product video circles + player. Delete this block to remove. */
-.nvid-row{display:flex;gap:16px;margin:18px 0 8px;padding:4px 6px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nvid-row{display:flex;gap:12px;margin:14px 0 8px;padding:4px 6px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .nvid-row::-webkit-scrollbar{display:none}
-.nvid-dot{position:relative;flex:0 0 auto;width:96px;height:96px;padding:3px;border:0;border-radius:50%;background:linear-gradient(135deg,#f6d3df 0%,#e2bfcd 45%,#d9457a 100%);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.75,.2,1),box-shadow .25s ease;box-shadow:0 4px 14px rgba(217,69,122,.18)}
+.nvid-dot{position:relative;flex:0 0 auto;width:80px;height:80px;padding:3px;border:0;border-radius:50%;background:linear-gradient(135deg,#f6d3df 0%,#e2bfcd 45%,#d9457a 100%);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.75,.2,1),box-shadow .25s ease;box-shadow:0 4px 14px rgba(217,69,122,.18)}
 .nvid-dot:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(217,69,122,.26)}
 .nvid-dot:active{transform:scale(.96)}
 .nvid-dot:focus-visible{outline:2px solid #d9457a;outline-offset:3px}
@@ -11,8 +11,8 @@
 .nvid-dot__play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .nvid-dot__play svg{width:22px;height:22px;fill:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.45));opacity:.92;transition:transform .25s ease}
 .nvid-dot:hover .nvid-dot__play svg{transform:scale(1.12)}
-@media (max-width:359px){.nvid-dot{width:84px;height:84px}.nvid-row{gap:12px}}
-@media (min-width:768px){.nvid-dot{width:112px;height:112px}.nvid-dot__play svg{width:26px;height:26px}}
+@media (max-width:359px){.nvid-dot{width:72px;height:72px}.nvid-row{gap:10px}}
+@media (min-width:768px){.nvid-dot{width:88px;height:88px}.nvid-dot__play svg{width:24px;height:24px}}
 
 html.nvid-lock,html.nvid-lock body{overflow:hidden!important}
 .nvid-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(20,8,14,.92);color:#fff;font-family:inherit;animation:nvid-in .25s ease both}
@@ -40,8 +40,17 @@ html.nvid-lock,html.nvid-lock body{overflow:hidden!important}
 .nvid-card__t del{font-weight:500;color:#8a8c90;margin-inline-start:4px}
 .nvid-add{flex:none;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:#3b1a2b;color:#fff;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .nvid-add:disabled{opacity:.6}
-.nvid-home{padding:4px 16px 6px;background:#fff}
-.nvid-home .nvid-row{max-width:1080px;margin:6px auto 4px}
+.nvid-row--price{margin:10px 0 6px;padding:4px 30px 8px;width:100%;box-sizing:border-box}
+.nvid-home{padding:28px 0 24px}
+.nvid-home .nvid-row{max-width:none;margin:0;padding:4px 16px 12px}
+.nvid-row--cards{gap:12px}
+.nvid-row--cards .nvid-dot{width:150px;height:auto;aspect-ratio:9/16;padding:0;border-radius:16px;background:#f4e6ec;box-shadow:0 6px 18px rgba(59,26,43,.12)}
+.nvid-row--cards .nvid-dot:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(59,26,43,.18)}
+.nvid-row--cards .nvid-dot__img{border:0;border-radius:16px}
+.nvid-row--cards .nvid-dot__play{align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%);border-radius:16px}
+.nvid-row--cards .nvid-dot__play svg{width:34px;height:34px}
+@media (min-width:768px){.nvid-home .nvid-row{padding-inline:24px;gap:16px}.nvid-row--cards .nvid-dot{width:200px}.nvid-row--cards .nvid-dot__play svg{width:40px;height:40px}}
+@media (min-width:1280px){.nvid-row--cards .nvid-dot{width:220px}}
 .nvid-slide{cursor:pointer}.nvid-frame{cursor:auto}
 @media (min-width:768px){
   .nvid-frame{width:auto;height:calc(100% - 48px);aspect-ratio:9/16;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
