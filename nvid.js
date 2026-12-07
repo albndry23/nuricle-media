@@ -6,19 +6,24 @@
   // Video host (our own). Each entry: [video URL, cover URL].
   var BASE = window.__NVID_BASE || "https://albndry23.github.io/nuricle-media/";
   var V = {
-    "PRIMING-GRIP-DOSE": [
-      ["01M3AEP54YD379CGAR7S3HWTZ2"],
-      ["01M3A7M78G8EZRYKE8VB1KEJGJ"]
-    ]
+    "PRIMING-GRIP-DOSE": [["01M3AEP54YD379CGAR7S3HWTZ2"], ["01M3A7M78G8EZRYKE8VB1KEJGJ"]],
+    "BOOSTING-DOSE": [["01M3A92RM2D8YG3CVXMR0ARZ5D"], ["01M3B5BNXSRX9F8YE47GAQVCX6"]],
+    "RESCUE-DOSE": [["01M3BBC39G27M816K8QYH3Q7F5"], ["01M3AC9G2RDZ0SH0YG0NTJ9FY1"], ["01M3BC760KMR1P46PPDVA9NBVR"], ["01M3C4A7BJFV39DDGEDN3ACEZC"], ["01M3A8XRP64476NQ4H8FCC37DV"], ["01M3B61CM6VPJCRZG5G0S0KX37"], ["01M3B2HNTNHSHQ1RYFT9BREREX"], ["01M3ATFDE8HK3FWS6CGFCHN4TP"], ["01M3AE4ATEJKT8Z99SBTSCSFRS"], ["01M39TW6WEF3ZWCPBEED98HG4G"], ["01M3AP0ERFA64BG5FJSCDQ0VE6"]],
+    "EXOSOME-DOSE": [["01M20QXY9TD8BAS7MA815EQWKC"], ["01M3AVB1W9KBW7DPBYMSRSQWDC"], ["01M3A8XRP64476NQ4H8FCC37DV"], ["01M3B2HNTNHSHQ1RYFT9BREREX"], ["01M3BQ4E35GPW8HB3TGDC2S7F0"], ["01M3B3PH3D5DFRA37AR2C4ZKZ2"], ["01M39ZGTY3C5ZGVYDGQXNG2GZK"]],
+    "EXTREME-PDRN-DOSE": [["01M3AVTQTFP3FF4FM9VBN2DEKQ"], ["01M3BZBC6E1765E11EKS7PC7TT"], ["01M3AVB1W9KBW7DPBYMSRSQWDC"], ["01M3B61CM6VPJCRZG5G0S0KX37"], ["01M3AE4ATEJKT8Z99SBTSCSFRS"], ["01M3AZDSVQSV2N90EPB9HP7R9V"], ["01M3B9FW5SN4K1RPHR334MTXYH"], ["01M3BQMTS7ZXP5TSJ9RNPHXGKK"], ["01M3B3PH3D5DFRA37AR2C4ZKZ2"]],
+    "__home": [["01M20R3WFYGVKHNG95SDRVJAZG"], ["01M3AVTQTFP3FF4FM9VBN2DEKQ", "EXTREME-PDRN-DOSE"], ["01M3BBC39G27M816K8QYH3Q7F5", "RESCUE-DOSE"], ["01M3BMWJBWW49J77P8KZ2D0STB"], ["01M3BS9FZW3B84EFGH2RHWBJSH"], ["01M3C0ZKPH2RDSB9SAQH5DF9R8"], ["01M3A07FKHF4M9A8MJGCH6RSAV"], ["01M3BK34BXX51YXZVSXY1BN66J"], ["01M3ACS402ZVQ41J6BZ0ZV6GEW"], ["01M3AM7VWYKSZ0XG4DWX9V9ABA"], ["01M3AV58M03RRA7SFYBKQE3Y7P"], ["01M3AM61R7CD11K1REZCA0BTVN"], ["01M3BH27JMH7RZVZK7ZYBHDE8H"], ["01M39XWPXK3ZNDXAD7239118D1"], ["01M3B8FG4XDZH1FKESVNAHWDRJ"], ["01M3ACR65S1ER32EMYB5PPFY6F"], ["01M3BZBC6E1765E11EKS7PC7TT", "EXTREME-PDRN-DOSE"], ["01M3A92RM2D8YG3CVXMR0ARZ5D", "BOOSTING-DOSE"], ["01M39YN7GME8G4CBCENTHS5XGV"]]
   };
   function src(id) { return window.__NVID_SRC ? window.__NVID_SRC(id) : BASE + id + ".mp4"; }
   function cover(id) { return window.__NVID_COVER ? window.__NVID_COVER(id) : BASE + id + ".jpg"; }
 
-  var m = location.pathname.match(/\/products\/([^\/?#]+)/); if (!m) return;
-  var slug = decodeURIComponent(m[1]);
-  var key = Object.keys(V).filter(function (k) { return k.toLowerCase() === slug.toLowerCase(); })[0];
-  if (!key || !V[key].length) return;
+  var path = location.pathname.replace(/\/+$/, "");
+  var HOME = /^(\/[a-z]{2}-[a-z]{2})?$/i.test(path);
+  var m = path.match(/\/products\/([^\/?#]+)/);
+  var slug = m ? decodeURIComponent(m[1]) : "";
+  var key = HOME ? "__home" : Object.keys(V).filter(function (k) { return k !== "__home" && k.toLowerCase() === slug.toLowerCase(); })[0];
+  if (!key || !V[key] || !V[key].length) return;
   var list = V[key];
+  function prodOf(n) { return HOME ? (list[n][1] || "") : key; }
   var EN = /^en/i.test(document.documentElement.lang || "");
 
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
@@ -44,7 +49,15 @@
   }
 
   /* ---------- player ---------- */
-  var ov, track, muted = false, cur = -1, product = null;
+  var ov, track, muted = false, cur = -1, cache = {};
+  function getProduct(ps, cb) {
+    if (cache[ps]) { if (cache[ps].id) cb(cache[ps]); else cache[ps].push(cb); return; }
+    cache[ps] = [cb];
+    fetch("/api/v1/products/" + encodeURIComponent(ps), { credentials: "same-origin", headers: { Accept: "application/json", "Accept-Language": EN ? "en" : "ar" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { var p = d && (d.product || d), q = cache[ps]; if (p && p.id && p.price != null) { cache[ps] = p; q.forEach(function (f) { f(p); }); } })
+      .catch(function () {});
+  }
   function open(i) {
     if (!ov) build();
     document.documentElement.classList.add("nvid-lock");
@@ -91,14 +104,15 @@
       vid.addEventListener("timeupdate", function () { if (vid.duration) bar.style.width = (vid.currentTime / vid.duration * 100) + "%"; });
       vid.addEventListener("click", function () { vid.paused ? vid.play() : vid.pause(); });
       vid.addEventListener("error", function () { if (vid.getAttribute("src")) close(false); });
+      s.addEventListener("click", function (e) { if (e.target === s) close(false); });
       track.appendChild(s);
+      var ps = prodOf(k); if (ps) getProduct(ps, function (p) { s.querySelector(".nvid-frame").appendChild(card(p)); });
     });
     var top = el("div", "nvid-top");
     var mb = el("button", "nvid-btn nvid-mute"); mb.type = "button"; mb.setAttribute("aria-label", EN ? "Sound" : "الصوت");
     var cb = el("button", "nvid-btn nvid-close", X); cb.type = "button"; cb.setAttribute("aria-label", EN ? "Close" : "إغلاق");
     top.appendChild(cb); top.appendChild(mb);
     ov.appendChild(track); ov.appendChild(top);
-    if (product) ov.appendChild(card(product));
     document.body.appendChild(ov);
     syncMute();
     mb.addEventListener("click", function () { muted = !muted; var v = track.children[cur] && track.children[cur].querySelector("video"); if (v) v.muted = muted; syncMute(); });
@@ -123,6 +137,7 @@
       '<div class="nvid-card__t"><b></b><span>' + money(sale ? p.sale_price : p.price) + (sale ? ' <del>' + money(p.price) + '</del>' : "") + '</span></div>' +
       (inStock ? '<button type="button" class="nvid-add"></button>' : "");
     c.querySelector("b").textContent = p.name;
+    if (HOME) { var u = p.html_url || ("/products/" + p.slug); c.querySelector("b").style.cursor = "pointer"; c.querySelector("b").addEventListener("click", function () { location.href = u; }); var im = c.querySelector("img"); if (im) im.addEventListener("click", function () { location.href = u; }); }
     var add = c.querySelector(".nvid-add");
     if (add) {
       add.textContent = EN ? "Add to cart" : "أضف للسلة";
@@ -138,6 +153,13 @@
 
   /* ---------- place under the payment/installments block ---------- */
   function place() {
+    if (HOME) {
+      if (document.querySelector(".nvid-row")) return true;
+      var h = document.querySelector("#necto-launch") || document.querySelector("section.main-slider");
+      if (!h) return false;
+      var wrap = el("section", "nvid-home"); wrap.appendChild(circles());
+      h.parentNode.insertBefore(wrap, h.nextSibling); return true;
+    }
     var anchor = document.querySelector(".product-info-block .block-payments-widget") ||
                  document.querySelector(".product-info-block .loyalty-points-widget") ||
                  document.querySelector(".product-info-block .product-data");
@@ -148,9 +170,5 @@
   var t0 = Date.now();
   (function tryPlace() { if (!place() && Date.now() - t0 < 15000) setTimeout(tryPlace, 250); })();
 
-  fetch("/api/v1/products/" + encodeURIComponent(slug), { credentials: "same-origin", headers: { Accept: "application/json", "Accept-Language": EN ? "en" : "ar" } })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { var p = d && (d.product || d); if (p && p.id && p.price != null) { product = p; if (ov) ov.appendChild(card(p)); } })
-    .catch(function () {});
 })();
 /* <<< NURICLE-VIDEOS END */
