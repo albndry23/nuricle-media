@@ -181,4 +181,24 @@
   (function tryPlace() { if (!place() && Date.now() - t0 < 15000) setTimeout(tryPlace, 250); })();
 
 })();
+/* product card hover image (v5) */
+(function () {
+  if (window.__NHOV || /[?&]nvid=off/.test(location.search)) return; window.__NHOV = 1;
+  var BASE = window.__NVID_BASE || "https://albndry23.github.io/nuricle-media/";
+  var H = { "RESCUE-DOSE":1, "EXOSOME-DOSE":1, "BOOSTING-DOSE":1, "PRIMING-GRIP-DOSE":1, "EXTREME-PDRN-DOSE":1 };
+  function scan() {
+    var boxes = document.querySelectorAll(".product-box:not([data-nhov])");
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i]; b.setAttribute("data-nhov", "1");
+      var a = b.querySelector('a[href*="/products/"]'), m = a && a.getAttribute("href").match(/\/products\/([^/?#]+)/);
+      var slug = m && decodeURIComponent(m[1]); if (!slug || !H[slug]) continue;
+      var pic = a.querySelector(".pt-100"); if (!pic) continue;
+      var d = document.createElement("div"); d.className = "nhov-img"; d.setAttribute("aria-hidden", "true");
+      d.style.backgroundImage = 'url("' + BASE + "hover-" + slug + '.jpg")';
+      pic.appendChild(d); b.classList.add("nhov");
+    }
+  }
+  scan(); var n = 0, iv = setInterval(function () { scan(); if (++n > 40) clearInterval(iv); }, 500);
+  if (window.MutationObserver) new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
 /* <<< NURICLE-VIDEOS END */

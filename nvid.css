@@ -58,4 +58,9 @@ html.nvid-lock,html.nvid-lock body{overflow:hidden!important}
   .nvid-top{top:calc(24px + 24px)}
 }
 @media (prefers-reduced-motion:reduce){.nvid-dot,.nvid-dot__img img{transition:none}.nvid-ov{animation:none}}
+/* product card hover image (v5) */
+.nhov .pt-100{position:relative;overflow:hidden}
+.nhov .ticker{position:relative;z-index:3}
+.nhov-img{position:absolute;inset:0;background:#fff center/cover no-repeat;opacity:0;transition:opacity .45s ease;pointer-events:none;z-index:2}
+@media (hover:hover){.nhov:hover .nhov-img{opacity:1}}
 /* <<< NURICLE-VIDEOS END */
